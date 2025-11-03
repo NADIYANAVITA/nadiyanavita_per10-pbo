@@ -1,56 +1,40 @@
 <?php
-include('koneksi.php');
+include 'koneksi.php';
+$db = new database();
+$db->cek_login();
+
+$cari = $_GET['cari'] ?? '';
+$data = $db->cari_data($cari);
 ?>
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Cari Data Barang</title>
+    <title>Hasil Pencarian</title>
 </head>
 <body>
-<h3>Cari Data Barang</h3>
-<form method="get" action="">
-    <input type="text" name="keyword" placeholder="Masukkan nama barang...">
-    <input type="submit" value="Cari">
-</form>
-<hr>
-
-<?php
-if(isset($_GET['keyword'])){
-    $keyword = $_GET['keyword'];
-
-    // Query cari data
-    $query = mysqli_query($koneksi, "SELECT * FROM barang WHERE nama_barang LIKE '%$keyword%'");
-
-    if(mysqli_num_rows($query) > 0){
-        echo "<table border='1' cellpadding='5' cellspacing='0'>
-                <tr>
-                    <th>No</th>
-                    <th>Nama Barang</th>
-                    <th>Stok</th>
-                    <th>Harga Beli</th>
-                    <th>Harga Jual</th>
-                    <th>Aksi</th>
-                </tr>";
-        $no = 1;
-        while($data = mysqli_fetch_array($query)){
-            echo "<tr>
-                    <td>".$no++."</td>
-                    <td>".$data['nama_barang']."</td>
-                    <td>".$data['stok']."</td>
-                    <td>".$data['harga_beli']."</td>
-                    <td>".$data['harga_jual']."</td>
-                    <td>
-                        <a href='edit_data.php?id_barang=".$data['id_barang']."'>Edit</a> | 
-                        <a href='delete_data.php?id_barang=".$data['id_barang']."' onclick=\"return confirm('Yakin hapus data?')\">Hapus</a>
-                    </td>
-                  </tr>";
-        }
-        echo "</table>";
-    } else {
-        echo "Data tidak ditemukan.";
-    }
-}
-?>
+    <a href="tampil.php">Kembali</a>
+    <h3>Hasil Pencarian: <?php echo htmlspecialchars($cari); ?></h3>
+    <table border="1" cellspacing="0" cellpadding="5">
+        <tr>
+            <th>No</th>
+            <th>Kode Barang</th>
+            <th>Nama Barang</th>
+            <th>Stok</th>
+            <th>Harga Beli</th>
+            <th>Harga Jual</th>
+            <th>Action</th>
+        </tr>
+        <?php $no=1; foreach($data as $row){ ?>
+        <tr>
+            <td><?php echo $no++; ?></td>
+            <td><?php echo "BRG" . str_pad($row['id_barang'], 2, "0", STR_PAD_LEFT); ?></td>
+            <td><?php echo $row['nama_barang']; ?></td>
+            <td><?php echo $row['stok']; ?></td>
+            <td><?php echo $row['harga_beli']; ?></td>
+            <td><?php echo $row['harga_jual']; ?></td>
+            <td><a href="edit_data.php?id_barang=<?php echo $row['id_barang']; ?>&action=edit">Edit</a> | <a href="proses_barang.php?id_barang=<?php echo $row['id_barang']; ?>&action=delete">Hapus</a></td>
+        </tr>
+        <?php } ?>
+    </table>
 </body>
 </html>
-
